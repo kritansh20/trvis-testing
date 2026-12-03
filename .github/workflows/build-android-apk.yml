@@ -1,0 +1,81 @@
+name: Build Android APK
+
+# Manual build of the UI_TEST Android APK for real-device runs (BrowserStack App Automate).
+on:
+  workflow_dispatch:
+
+env:
+  CSPROJ_PATH: ./TRViS/TRViS.csproj
+  APP_PACKAGE: dev.t0r.trvis
+  UI_TEST_DEFINES: "DISABLE_FIREBASE%3BUI_TEST"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.204"
+
+      - name: Pin SDK to the workload set
+        # Newer SDKs on the runner image carry conflicting workload manifests.
+        run: |
+          cat > global.json << 'EOF'
+          { "sdk": { "version": "10.0.204", "rollForward": "latestPatch", "workloadVersion": "10.0.204.1" } }
+          EOF
+          dotnet --version
+
+      - name: Install Android workload
+        run: dotnet workload install maui-android
+
+      - name: Create placeholder google-services.json
+        run: |
+          cat > TRViS/Google-services.json << 'EOF'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "placeholder-project-id",
+              "storage_bucket": "placeholder-project-id.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": { "package_name": "${{ env.APP_PACKAGE }}" }
+                },
+                "api_key": [{ "current_key": "placeholder_api_key" }],
+                "services": {}
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+
+      - name: Build Android app (arm64, real devices)
+        run: >
+          dotnet build ${{ env.CSPROJ_PATH }}
+          -f net10.0-android
+          -r android-arm64
+          -c Debug
+          /p:DefineConstants="${{ env.UI_TEST_DEFINES }}"
+          /p:AndroidCreatePackagePerAbi=false
+          /p:EmbedAssembliesIntoApk=true
+
+      - name: Collect APK
+        run: |
+          APK=$(find TRViS/bin/Debug/net10.0-android -name "*-Signed.apk" | head -1)
+          [ -n "$APK" ] || APK=$(find TRViS/bin/Debug/net10.0-android -name "*.apk" | head -1)
+          echo "APK: $APK"
+          mkdir -p out && cp "$APK" out/trvis-uitest.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: trvis-uitest-apk
+          path: out/trvis-uitest.apk
+          retention-days: 7
