@@ -4,6 +4,7 @@ platforms:
   - platformName: android
     deviceName: Google Pixel 8
     platformVersion: "14.0"
+    deviceOrientation: landscape
 parallelsPerPlatform: 1
 browserstackLocal: false
 projectName: trvis-regression
