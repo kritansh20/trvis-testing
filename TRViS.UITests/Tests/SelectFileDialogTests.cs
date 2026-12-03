@@ -165,12 +165,9 @@ public class SelectFileDialogTests : BaseUITest
 			$"Seeded SQLite '{StartHomePageObject.UITestSqliteFixtureFileName}' should appear as a card.");
 
 		fileItem.Click();
-		// Dialog dismisses on successful load. The load is async (Task.Run on the
-		// threadpool) plus the modal pop animation; on a remote real device each
-		// Appium round-trip adds latency, so wait for the dismissal instead of a fixed sleep.
-		var dismissDeadline = DateTime.UtcNow.AddSeconds(20);
-		while (DateTime.UtcNow < dismissDeadline && dialog.IsFileListVisible())
-			Thread.Sleep(1000);
+		// Dialog dismisses on successful load. Generous wait because the load is
+		// async (Task.Run on the threadpool) plus the modal pop animation.
+		Thread.Sleep(1500);
 
 		// FileList no longer findable ⇒ modal popped ⇒ load succeeded.
 		// FileList still findable ⇒ TryLoadFileAsync caught an exception, the
