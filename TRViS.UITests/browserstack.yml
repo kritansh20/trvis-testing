@@ -2,7 +2,7 @@
 app: bs://0a0436c36e5f319824471a6a670d62ad58871223
 platforms:
   - platformName: android
-    deviceName: Google Pixel 8
+    deviceName: Samsung Galaxy Tab A9 Plus
     platformVersion: "14.0"
 parallelsPerPlatform: 1
 browserstackLocal: false
