@@ -23,7 +23,6 @@ namespace TRViS.UITests.Tests;
 /// set of rendered names is stable regardless of which index each resolves to.
 /// </summary>
 [TestFixture]
-[Platform(Exclude = "Linux", Reason = "Android UIAutomator2 does not expose the timetable Grid's per-row children as addressable nodes (same limitation documented on IsInfoRowTransitionTests). The fix lives in platform-agnostic VerticalTimetableRow.cs / StationNameConverter.cs and is verified on iPhone, iPad, macOS and Windows. (The Android job is the only UI-test job whose NUnit host is Linux.)")]
 [Infrastructure.RetryAllTests(2)]
 public class StationNameDisplayTests : Infrastructure.BaseUITest
 {
@@ -50,6 +49,10 @@ public class StationNameDisplayTests : Infrastructure.BaseUITest
 	public override void SetUp()
 	{
 		base.SetUp();
+
+		// Was [Platform(Exclude = "Linux")], a proxy for the Android CI host; key on the target instead.
+		if (IsAndroid)
+			Assert.Ignore("Android UIAutomator2 does not expose the timetable Grid's per-row children as addressable nodes (same limitation documented on IsInfoRowTransitionTests). The fix lives in platform-agnostic VerticalTimetableRow.cs / StationNameConverter.cs and is verified on iPhone, iPad, macOS and Windows.");
 
 		_startHomePage = new StartHomePageObject(Driver);
 

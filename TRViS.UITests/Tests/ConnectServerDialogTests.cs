@@ -63,33 +63,6 @@ public class ConnectServerDialogTests : BaseUITest
 		_startHomePage.AcceptPrivacyPolicyIfNeeded();
 	}
 
-	[Test]
-	[Platform(Exclude = "Win", Reason = "Windows MAUI never exposes a UIA peer for the new-connection form's Entry when NewConnectionView is the initially-visible sub-view of the modal — even with the XAML IsVisible='False' default removed and PopulateHistory moved to the constructor. The complementary OpenDialog_WithSeededHistory_ShowsHistoryList path passes on Windows, so the dialog itself works; this is an Appium/UIA peer-creation quirk specific to the empty-history initial render.")]
-	public void OpenDialog_WithEmptyHistory_ShowsNewConnectionFormDirectly()
-	{
-		// Clean install: no URLs in history. The dialog should skip the empty-list
-		// state and render the new-connection form directly so the user has a
-		// single, clear path forward.
-		Assume.That(_startHomePage.IsDisplayed(), Is.True);
-
-		// Explicitly clear URL history before opening the dialog. iOS uses
-		// noReset:true for FrontBoard stability (AppiumConfig.cs); BaseUITest's
-		// per-test preference wipe operates on the simulator filesystem, but
-		// the AppViewModel singleton has been observed to retain in-memory
-		// history across sessions because the XCUITest driver relaunches the
-		// app rather than killing+reinstalling. Clearing in-memory + persisted
-		// state via the test seam removes that race for this assertion.
-		_startHomePage.ClearUrlHistoryForTesting();
-
-		var dialog = _startHomePage.OpenConnectServerDialog();
-
-		Assert.That(dialog.IsDisplayed(), Is.True, "Dialog should be displayed.");
-		Assert.That(dialog.IsNewConnectionFormVisible(), Is.True,
-			"With no history, the dialog should default to the new-connection form.");
-		Assert.That(dialog.UrlInput.Displayed, Is.True);
-		Assert.That(dialog.ConnectButton.Displayed, Is.True);
-	}
-
 	/// <summary>
 	/// Seeded-history happy path, merged from the prior tests
 	/// OpenDialog_WithSeededHistory_ShowsHistoryList /

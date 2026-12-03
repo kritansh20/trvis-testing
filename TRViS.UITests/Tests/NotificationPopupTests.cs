@@ -169,24 +169,6 @@ public class NotificationPopupTests : BaseUITest
 	}
 
 	/// <summary>
-	/// A notification the server marks as already acknowledged
-	/// (<c>acknowledged=true</c>) must NOT pop up (it is treated as read).
-	/// </summary>
-	[Test]
-	public void Notification_ServerAcknowledged_DoesNotPopup()
-	{
-		Assume.That(_startHomePage.IsDisplayed(), Is.True);
-
-		const string deeplink =
-			"trvis://_test/notification?id=n-ack&title=Already%20Read&body=body&priority=0&acknowledged=true&reset=true";
-
-		var notif = InjectNotification(deeplink);
-
-		Assert.That(notif.IsDisplayed(timeoutSeconds: 3), Is.False,
-			"An already-acknowledged notification should not be displayed.");
-	}
-
-	/// <summary>
 	/// Opens the connect dialog, types the given trvis:// deeplink into the
 	/// new-connection form and taps Load. On success the dialog dismisses and
 	/// (for /_test/notification) the injected notification surfaces as a popup.

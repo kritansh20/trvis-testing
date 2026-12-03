@@ -48,10 +48,6 @@ public class ServerIconTests : BaseUITest
 			"StartHomePage should be displayed after recovery.");
 	}
 
-	// Tiny inline SVG data URIs, distinguished only by fill color, so a single
-	// short Appium-typeable deeplink can carry both a light and a dark icon.
-	private const string LightIcon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2ZmMDAwMCIvPjwvc3ZnPg==";
-	private const string DarkIcon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzAwMDBmZiIvPjwvc3ZnPg==";
 
 	[Test]
 	public void ServerInfoWithIcon_ShowsIconInsteadOfGlyph()
@@ -61,8 +57,7 @@ public class ServerIconTests : BaseUITest
 		Assert.That(_startHomePage.IsServerIconImageVisible(timeoutSeconds: 1), Is.False,
 			"No icon should be shown before any ServerInfo is received.");
 
-		string deeplink = "trvis://_test/serverinfo?name=Iconic%20Server&iconimage=" + Uri.EscapeDataString(LightIcon);
-		SubmitDeeplink(deeplink);
+		InjectServerInfoWithIcon();
 
 		Assert.That(_startHomePage.IsServerIconImageVisible(), Is.True,
 			"Server icon should be shown once ServerInfo delivers an icon.");
@@ -85,11 +80,7 @@ public class ServerIconTests : BaseUITest
 		try
 		{
 			_startHomePage.ForceThemeForTesting(dark: false);
-
-			string deeplink = "trvis://_test/serverinfo?name=Themed%20Server"
-				+ "&iconimage=" + Uri.EscapeDataString(LightIcon)
-				+ "&iconimagedark=" + Uri.EscapeDataString(DarkIcon);
-			SubmitDeeplink(deeplink);
+			InjectServerInfoWithIcon();
 
 			Assert.That(_startHomePage.IsServerIconImageVisible(), Is.True,
 				"Server icon should be shown in light mode.");
@@ -105,15 +96,13 @@ public class ServerIconTests : BaseUITest
 		}
 	}
 
-	private void SubmitDeeplink(string deeplink)
+	// The icon lives in HomeGridView, shown only in Home mode (a loader is set), while the
+	// _test/serverinfo deeplink form needs Start mode and a loader change clears ServerInfo.
+	// So load a sample first, then use the app's own UI_TEST inject seam (light + dark SVGs).
+	private void InjectServerInfoWithIcon()
 	{
-		var dialog = _startHomePage.OpenConnectServerDialog();
-		Assert.That(dialog.IsDisplayed(), Is.True, "Connect dialog should open.");
-
-		if (!dialog.IsNewConnectionFormVisible())
-			dialog.OpenNewConnectionForm();
-
-		dialog.TypeUrl(deeplink);
-		dialog.ConnectButton.Click();
+		_startHomePage.LoadSample();
+		_startHomePage.WaitForElement(AutomationIds.StartHome.WorkGroupList);
+		_startHomePage.WaitForElement(AutomationIds.StartHome.TestInjectServerIconButton).Click();
 	}
 }

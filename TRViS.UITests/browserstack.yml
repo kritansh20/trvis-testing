@@ -1,0 +1,17 @@
+# Credentials come from BROWSERSTACK_USERNAME / BROWSERSTACK_ACCESS_KEY (never commit them).
+app: bs://dbbe656e52447952d3b057856c46b11238e77d6b
+platforms:
+  - platformName: android
+    deviceName: Google Pixel 8
+    platformVersion: "14.0"
+parallelsPerPlatform: 1
+browserstackLocal: false
+projectName: trvis-regression
+buildName: trvis-full-suite
+buildIdentifier: "final-4"
+testObservability: true
+debug: true
+appiumLogs: true
+deviceLogs: true
+# The suite asserts absence/presence of exact ids; AI self-healing remaps them (e.g. StartHome.Title → Settings title).
+selfHeal: false

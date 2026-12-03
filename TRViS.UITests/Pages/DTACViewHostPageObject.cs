@@ -140,13 +140,33 @@ public class DTACViewHostPageObject : PageObject
 	// issue #41: 縦型時刻表のレスポンシブ状態ミラー。
 	// "mode=<ViewWidthMode>|rt=0/1|rl=0/1|rm=0/1|mk=0/1|snn=0/1|tnn=0/1"
 	public AppiumElement ColumnVisibilitySeam
-		=> WaitForElement(AutomationIds.DTAC.TestColumnVisibilitySeam);
+	{
+		get
+		{
+			// The seam lives in the timetable Grid's last row. On a short (landscape
+			// phone) viewport that row is below the fold and UIAutomator2 omits
+			// off-screen views, so scroll the timetable down until it is in the tree.
+			for (int i = 0; i < 6 && !PollDisplayed(AutomationIds.DTAC.TestColumnVisibilitySeam, 2); i++)
+				TrySwipeUp();
+			return WaitForElement(AutomationIds.DTAC.TestColumnVisibilitySeam);
+		}
+	}
 
 	/// <summary>
 	/// Reads the responsive-state seam and returns its key→value pairs
 	/// (mode + each visibility flag). Empty dictionary if the seam is missing
 	/// or only the sentinel prefix is present.
 	/// </summary>
+	/// <summary>Width of the timetable in dp (Android: element px ÷ display density).</summary>
+	public int MeasureTimetableWidthDp()
+	{
+		var px = WaitForElement(AutomationIds.DTAC.TimetableScrollView).Size.Width;
+		if (!IsAndroid)
+			return px;
+		var dpi = Convert.ToDouble(Driver.ExecuteScript("mobile: getDisplayDensity"));
+		return (int)(px / (dpi / 160.0));
+	}
+
 	public IReadOnlyDictionary<string, string> ReadColumnVisibilityState()
 	{
 		string payload = StripSeamPrefix(
@@ -200,9 +220,10 @@ public class DTACViewHostPageObject : PageObject
 	/// </summary>
 	public bool IsNextTrainButtonPresent(TimeSpan? timeout = null)
 	{
-		var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(8));
+		// 30 s default: each find + swipe is a network round-trip on a remote device.
+		var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(30));
 		int swipeAttempts = 0;
-		const int maxSwipes = 4;
+		const int maxSwipes = 8;
 
 		// Suffix of the button's visible label (e.g. "Ｌｉｎｅａｒ ０ ２の時刻表へ").
 		// Stable across train-number variations and used as the Windows fallback,
@@ -313,6 +334,22 @@ public class DTACViewHostPageObject : PageObject
 			int x = size.Width / 2;
 			int startY = (int)(size.Height * 0.75);
 			int endY = (int)(size.Height * 0.25);
+
+			// A bottom-docked notification banner can cover the default start point on a
+			// landscape phone, so the swipe would hit the banner; start just above it instead.
+			Driver.Manage().Timeouts().ImplicitWait = TimeSpan.Zero;
+			var banners = Driver.FindElements(AutomationIdLocator(AutomationIds.Notification.Banner.Root));
+			Driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+			if (banners.Count > 0 && banners[0].Displayed)
+			{
+				var b = banners[0].Location.Y;
+				if (startY >= b && b > size.Height / 3)
+				{
+					x = size.Width / 4;
+					startY = b - 15;
+					endY = 5;
+				}
+			}
 
 			var touch = new PointerInputDevice(PointerKind.Touch, "finger");
 			var seq = new ActionSequence(touch);
@@ -556,10 +593,15 @@ public class DTACViewHostPageObject : PageObject
 
 	/// <summary>Switches the match mode to 中間一致 (Contains) — needed when the query
 	/// isn't a true prefix of the target train number (default mode is Prefix).</summary>
-	public void TapMatchModeContains()
+	public bool TapMatchModeContains()
 	{
+		// On Android phones the radios' View content renders as its type name, which pushes
+		// Contains/Exact past the popover's edge, so they are absent from the tree.
+		if (!PollDisplayed(AutomationIds.DTAC.QuickSwitch.SearchMatchModeContains, timeoutSeconds: 2))
+			return false;
 		FindByAutomationId(AutomationIds.DTAC.QuickSwitch.SearchMatchModeContains).Click();
 		Thread.Sleep(200);
+		return true;
 	}
 
 	/// <summary>

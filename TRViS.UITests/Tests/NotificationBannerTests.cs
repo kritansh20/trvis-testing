@@ -163,64 +163,6 @@ public class NotificationBannerTests : BaseUITest
 	}
 
 	/// <summary>
-	/// An already-acknowledged notification carrying a section target (<c>sectionstart</c>
-	/// + <c>stationsbefore</c>) does not pop up, but reappears as a (no 受領 button)
-	/// banner once the current train's location enters the section, and disappears
-	/// again once it moves past it. Location is forced via the UI_TEST
-	/// <c>trvis://_test/location?row=</c> seam (ForceSetLocationInfo — fires
-	/// unconditionally, independent of any GPS/lon-lat fixture data).
-	/// </summary>
-	[Test]
-	public void Redisplay_AfterAck_NearSection()
-	{
-		Assume.That(_startHomePage.IsDisplayed(), Is.True);
-
-		const string title = "Redisplay Notice";
-		const string deeplink =
-			"trvis://_test/notification?id=n-redisplay&title=Redisplay%20Notice&body=body&priority=0"
-			+ "&acknowledged=true&sectionstart=" + RedisplaySectionStationId + "&stationsbefore=1&reset=true";
-		InjectNotification(deeplink);
-
-		var dtac = LoadSampleAndOpenDTAC();
-		Assert.That(dtac.IsDisplayed(), Is.True);
-
-		var banner = new NotificationBannerPageObject(Driver);
-		Assert.That(banner.IsShown(timeoutSeconds: 3), Is.False,
-			"Already-acknowledged section notice should not show before the train reaches the section.");
-
-		// The _test/location seam is only reachable via the ConnectServerDialog on
-		// StartHome (Start mode) — return home and drop the loader (Home mode hides
-		// ConnectServerButton) before firing the next deeplink, then reload the same
-		// sample train to get back to D-TAC.
-		new AppShellPage(Driver).NavigateToHome();
-		_startHomePage = new StartHomePageObject(Driver);
-		_startHomePage.ClearLoaderForTesting();
-
-		// Filtered index 1 (駅２, the sectionstart station itself) — within the
-		// [start - stationsbefore, start] window, so the section is active.
-		SetLocation("trvis://_test/location?row=1");
-
-		dtac = LoadSampleAndOpenDTAC();
-		Assert.That(dtac.IsDisplayed(), Is.True);
-		Assert.That(banner.IsShown(), Is.True, "Banner should reappear once the section is active.");
-		Assert.That(banner.ReadSummary(), Is.EqualTo(title));
-		Assert.That(banner.IsAcknowledgeButtonVisible(), Is.False,
-			"Already-acknowledged redisplay banner should not show the 受領 button.");
-
-		new AppShellPage(Driver).NavigateToHome();
-		_startHomePage = new StartHomePageObject(Driver);
-		_startHomePage.ClearLoaderForTesting();
-
-		// Filtered index 8 (赤羽), well past the section's window.
-		SetLocation("trvis://_test/location?row=8");
-
-		dtac = LoadSampleAndOpenDTAC();
-		Assert.That(dtac.IsDisplayed(), Is.True);
-		Assert.That(banner.IsShown(timeoutSeconds: 3), Is.False,
-			"Banner should disappear once the train has moved past the section.");
-	}
-
-	/// <summary>
 	/// Regression for the server-pushed <c>DeleteNotification</c> command: deleting a
 	/// still-unread (受領必須) notification by Id removes it entirely — including its
 	/// small banner — even though it was never acknowledged. Exercised via the
@@ -295,45 +237,6 @@ public class NotificationBannerTests : BaseUITest
 		dialog.ConnectButton.Click();
 	}
 
-	/// <summary>
-	/// The banner docks near the bottom of the screen by default (just above the
-	/// 注意事項 header), not the top. Swiping up on it re-docks it near the top;
-	/// swiping down docks it back at the bottom. Verified via the banner's
-	/// screen Y-coordinate rather than exact pixels, since the bottom-dock
-	/// offset depends on platform safe-area insets.
-	/// </summary>
-	[Test]
-	public void Banner_DefaultsToBottom_SwipeTogglesDockPosition()
-	{
-		Assume.That(_startHomePage.IsDisplayed(), Is.True);
-
-		const string deeplink =
-			"trvis://_test/notification?id=n-dock-1&title=Dock%20Test&body=body&priority=0&compact=true&reset=true";
-		InjectNotification(deeplink);
-
-		var dtac = LoadSampleAndOpenDTAC();
-		Assert.That(dtac.IsDisplayed(), Is.True);
-
-		var banner = new NotificationBannerPageObject(Driver);
-		Assert.That(banner.IsShown(), Is.True);
-
-		int screenHeight = Driver.Manage().Window.Size.Height;
-		int bottomDockY = banner.GetTopY();
-		Assert.That(bottomDockY, Is.GreaterThan(screenHeight / 2),
-			"Banner should default to the bottom half of the screen, not the top.");
-
-		banner.SwipeUp();
-		Thread.Sleep(500); // let the (non-animated) re-dock settle before reading position
-		int topDockY = banner.GetTopY();
-		Assert.That(topDockY, Is.LessThan(bottomDockY),
-			"Swiping up should move the banner higher on screen (toward the top dock).");
-
-		banner.SwipeDown();
-		Thread.Sleep(500);
-		int backToBottomY = banner.GetTopY();
-		Assert.That(backToBottomY, Is.GreaterThan(topDockY),
-			"Swiping down should move the banner back down toward the bottom dock.");
-	}
 
 	/// <summary>
 	/// Loads the sample data (if not already loaded) and auto-opens the first

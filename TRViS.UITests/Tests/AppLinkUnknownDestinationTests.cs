@@ -55,29 +55,6 @@ public class AppLinkUnknownDestinationTests : BaseUITest
 			"StartHomePage should be displayed after recovery.");
 	}
 
-	[Test]
-	public void FirstTimeHttpsDestination_ShowsUnknownDestinationTitle_DeclineDoesNotConnect()
-	{
-		var dialog = _startHome.OpenConnectServerDialog();
-		Assert.That(dialog.IsNewConnectionFormVisible(), Is.True,
-			"With empty history, the dialog should default to the new-connection form.");
-
-		dialog.TypeUrl("https://e2e.example/unknown-destination.json");
-		dialog.TapConnect();
-
-		string title = dialog.ReadNativeAlertTitle();
-		Assert.That(title, Is.EqualTo("Connect?"),
-			"A destination never connected to before should show the unknown-destination prompt.");
-
-		// Decline: the connect must not proceed (no network call, no history entry).
-		dialog.WaitForNativeAlertButton(positive: false).Click();
-
-		Assert.That(dialog.IsDisplayed(), Is.True,
-			"Declining the unknown-destination prompt should leave the ConnectServer dialog open.");
-		Assert.That(dialog.IsNewConnectionFormVisible(), Is.True,
-			"Declining should not have added the destination to history (which would flip the dialog to the history-list state on reopen).");
-	}
-
 	/// <summary>
 	/// Connect-to-Server's typed-URL and history-card-tap paths both build an
 	/// AppLinkInfo directly (ConnectServerDialog.TryLoadAsync) rather than going

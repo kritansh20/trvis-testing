@@ -50,6 +50,8 @@ public static class AppiumConfig
 				options.AddAdditionalAppiumOption("uiautomator2ServerInstallTimeout", 90000);
 				if (!string.IsNullOrEmpty(deviceUdid))
 					options.AddAdditionalAppiumOption("udid", deviceUdid);
+				if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BROWSERSTACK_USERNAME")))
+					options.AddAdditionalAppiumOption("bstack:options", BrowserStackOptions());
 				break;
 
 			case TestPlatform.Windows:
@@ -64,6 +66,22 @@ public static class AppiumConfig
 
 		return options;
 	}
+
+	// testbed (ops/fixing_ecs_check.py): BrowserStack App Automate when BROWSERSTACK_USERNAME is set
+	static string Env(string n, string d) => Environment.GetEnvironmentVariable(n) is { Length: > 0 } v ? v : d;
+
+	static Dictionary<string, object> BrowserStackOptions() => new()
+	{
+		["userName"] = Env("BROWSERSTACK_USERNAME", ""),
+		["accessKey"] = Env("BROWSERSTACK_ACCESS_KEY", ""),
+		["appiumVersion"] = "2.19.0",
+		["selfHeal"] = false, // self-healing remaps exact-id probes (StartHome.Title matched the Settings title)
+		["deviceName"] = Env("BS_DEVICE", "Google Pixel 8"),
+		["osVersion"] = Env("BS_OS_VERSION", "14.0"),
+		["projectName"] = Env("BS_PROJECT_NAME", "trvis-regression"),
+		["buildName"] = Env("BS_BUILD_NAME", "trvis fixing"),
+		["sessionName"] = Env("BS_SESSION_NAME", Env("BS_BUILD_NAME", "trvis")),
+	};
 
 	public static TestPlatform ParsePlatform(string platformStr) =>
 		platformStr.ToLowerInvariant() switch

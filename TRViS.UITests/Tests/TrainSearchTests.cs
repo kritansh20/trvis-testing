@@ -29,7 +29,9 @@ public class TrainSearchTests : BaseUITest
 	private const string CommittedWorkName = "Work1-1";
 	private const string SearchedWorkName = "線形連結リスト";
 
-	protected override bool ShareSessionAcrossTestsInFixture => true;
+	// Fresh session per test: re-entering DTAC in a reused Android session can render a blank
+	// page (the Dtac_TearDownRepro_Tests issue), which broke the second test of this fixture.
+	protected override bool ShareSessionAcrossTestsInFixture => false;
 
 	private StartHomePageObject _startHomePage = null!;
 
@@ -142,8 +144,9 @@ public class TrainSearchTests : BaseUITest
 			"The QuickSwitch Search tab must be shown for a loaded JSON/SQLite file, not only a WebSocket connection.");
 
 		dtac.TapSearchTab();
-		dtac.TapMatchModeContains();
-		dtac.EnterTrainNumber("9092");
+		// Contains unreachable (Android phone layout): the full number is a Prefix match;
+		// only the OS-keyboard path (narrow screens) can type the kanji prefix.
+		dtac.EnterTrainNumber(dtac.TapMatchModeContains() ? "9092" : "試単9092");
 		Assert.That(dtac.WaitForSearchResult(LocalSearchedTrainId, timeoutSeconds: 8), Is.True,
 			"Searching sample_data.json's own train number should find it locally, with no server involved.");
 

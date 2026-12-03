@@ -38,7 +38,6 @@ namespace TRViS.UITests.Tests;
 /// </summary>
 [TestFixture]
 [Infrastructure.RetryAllTests(2)] // see AppLaunchTests for rationale
-[Platform(Exclude = "Linux", Reason = "Android UIAutomator2 prunes invisible (transparent) Button seams that render outside the narrow x_dp∈[0,24] left strip of the accessibility tree, so the #40 language seams (StartHome.TestSetLanguageEnglishButton / TestSetLanguageJapaneseButton) are not findable on Android — empirically falsified across four placements (extra TestSeamHost rows, a standalone second-x-band Button, and a widened-host right-half child). The localization pipeline this fixture guards (resx → LocalizationResourceManager → {loc:Translate}-bound label refresh) is platform-agnostic and verified on iPhone, iPad, macOS and Windows. An Android-reachable seam mechanism is tracked in a follow-up issue. (The Android job is the only UI-test job whose NUnit host is Linux.)")]
 public class LanguageSettingsTests : BaseUITest
 {
 	private StartHomePageObject _startHomePage = null!;
@@ -47,6 +46,10 @@ public class LanguageSettingsTests : BaseUITest
 	public override void SetUp()
 	{
 		base.SetUp();
+
+		// Was [Platform(Exclude = "Linux")], a proxy for the Android CI host; key on the target instead.
+		if (IsAndroid)
+			Assert.Ignore("Android UIAutomator2 prunes invisible (transparent) Button seams that render outside the narrow x_dp∈[0,24] left strip of the accessibility tree, so the #40 language seams (StartHome.TestSetLanguageEnglishButton / TestSetLanguageJapaneseButton) are not findable on Android — empirically falsified across four placements (extra TestSeamHost rows, a standalone second-x-band Button, and a widened-host right-half child). The localization pipeline this fixture guards (resx → LocalizationResourceManager → {loc:Translate}-bound label refresh) is platform-agnostic and verified on iPhone, iPad, macOS and Windows. An Android-reachable seam mechanism is tracked in a follow-up issue.");
 
 		_startHomePage = new StartHomePageObject(Driver);
 

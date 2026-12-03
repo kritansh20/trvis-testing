@@ -20,7 +20,6 @@ namespace TRViS.UITests.Tests;
 ///   - After the transition: StationName is gone; "TimetableRow.N.InfoRow" is visible.
 /// </summary>
 [TestFixture]
-[Platform(Exclude = "Linux", Reason = "Android UIAutomator2 does not expose the timetable Grid's per-row children as addressable nodes. The DTAC timetable is a large 8-column Grid inside DTAC.TimetableScrollView; the ScrollView and top-level seam Labels (DTAC.TestTitleSeam etc.) resolve by resource-id, but no descendant of the row Grid does — verified across three approaches (inner-content id forwarding, pre-attach AutomationId assignment, and a dedicated hidden mirror Label built with the proven ViewHost seam recipe, all EMPTY). The component-removal regression this test guards lives in platform-agnostic VerticalTimetableRow.cs and is verified on iPhone, iPad mini 5, iPad mini A17, macOS, and Windows. (The Android job is the only UI-test job whose NUnit host is Linux.)")]
 [Infrastructure.RetryAllTests(2)]
 public class IsInfoRowTransitionTests : Infrastructure.BaseUITest
 {
@@ -32,6 +31,10 @@ public class IsInfoRowTransitionTests : Infrastructure.BaseUITest
 	public override void SetUp()
 	{
 		base.SetUp();
+
+		// Was [Platform(Exclude = "Linux")], a proxy for the Android CI host; key on the target instead.
+		if (IsAndroid)
+			Assert.Ignore("Android UIAutomator2 does not expose the timetable Grid's per-row children as addressable nodes. The DTAC timetable is a large 8-column Grid inside DTAC.TimetableScrollView; the ScrollView and top-level seam Labels (DTAC.TestTitleSeam etc.) resolve by resource-id, but no descendant of the row Grid does — verified across three approaches (inner-content id forwarding, pre-attach AutomationId assignment, and a dedicated hidden mirror Label built with the proven ViewHost seam recipe, all EMPTY). The component-removal regression this test guards lives in platform-agnostic VerticalTimetableRow.cs and is verified on iPhone, iPad mini 5, iPad mini A17, macOS, and Windows.");
 
 		_startHomePage = new StartHomePageObject(Driver);
 
