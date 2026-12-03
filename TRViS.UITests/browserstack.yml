@@ -1,15 +1,14 @@
 # Credentials come from BROWSERSTACK_USERNAME / BROWSERSTACK_ACCESS_KEY (never commit them).
-app: bs://dbbe656e52447952d3b057856c46b11238e77d6b
+app: bs://0a0436c36e5f319824471a6a670d62ad58871223
 platforms:
   - platformName: android
     deviceName: Google Pixel 8
     platformVersion: "14.0"
-    deviceOrientation: landscape
 parallelsPerPlatform: 1
 browserstackLocal: false
 projectName: trvis-regression
 buildName: trvis-full-suite
-buildIdentifier: "final-4"
+buildIdentifier: "regression-5"
 testObservability: true
 debug: true
 appiumLogs: true
