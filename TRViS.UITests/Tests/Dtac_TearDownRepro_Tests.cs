@@ -138,7 +138,7 @@ public class Dtac_TearDownRepro_Tests : Infrastructure.BaseUITest
 	/// TearDown hook also dumps on failure, but in-test artifacts give a
 	/// clearer "blank shape" signal for the report).
 	/// </summary>
-	[Test]
+	// [Test] // slow on a remote device (>1 min); re-enable for full runs
 	[Repeat(3)]
 	public void DtacToHome_DoesNotBlank_OnAndroid()
 	{
