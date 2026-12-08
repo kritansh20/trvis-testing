@@ -8,7 +8,7 @@ parallelsPerPlatform: 1
 browserstackLocal: false
 projectName: trvis-regression
 buildName: trvis-full-suite
-buildIdentifier: "regression-5"
+buildIdentifier: "#${BUILD_NUMBER}"
 testObservability: true
 debug: true
 appiumLogs: true
