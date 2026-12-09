@@ -3,6 +3,16 @@ name: Build Android APK
 # Manual build of the UI_TEST Android APK for real-device runs (BrowserStack App Automate).
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - clean
+      - main
+    paths:
+      - "TRViS/**"
+      - "TRViS.*/**"
+      - ".github/workflows/build-android-apk.yml"
+      - "!TRViS.UITests/**"
+      - "!TRViS.UITests.Apple/**"
 
 env:
   CSPROJ_PATH: ./TRViS/TRViS.csproj
