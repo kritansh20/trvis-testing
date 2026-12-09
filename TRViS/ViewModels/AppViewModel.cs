@@ -147,10 +147,10 @@ public partial class AppViewModel : ObservableObject
 		{
 			if (Loader is not WebSocketNetworkSyncService)
 				return ServerConnectionStatus.None;
-			if (IsServerReconnecting)
-				return ServerConnectionStatus.Connecting;
 			if (IsServerConnectionLost)
 				return ServerConnectionStatus.Disconnected;
+			if (IsServerReconnecting)
+				return ServerConnectionStatus.Connecting;
 			return ServerConnectionStatus.Connected;
 		}
 	}
