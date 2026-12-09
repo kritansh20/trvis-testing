@@ -44,7 +44,9 @@ public static class HorizontalTimetableContentBuilder
 	/// Work が横型時刻表を持つか (= ボタン表示可否)。
 	/// </summary>
 	public static bool HasHorizontalTimetable(Work? work)
-		=> work?.HasETrainTimetable == true && work.ETrainTimetableContent is not null;
+		=> work?.HasETrainTimetable == true && work.ETrainTimetableContent is { Length: >= MinimumContentLength };
+
+	private const int MinimumContentLength = 128;
 
 	/// <summary>
 	/// Work から WebView に流す表示内容を組み立てる。
