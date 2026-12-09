@@ -92,6 +92,6 @@ public class AppLinkUnknownDestinationTests : BaseUITest
 		// Dismiss the resulting "could not connect" alert (single-button
 		// DisplayAlertAsync(title, message, cancel) renders its one button as the
 		// *negative* slot android:id/button2, not button1) to leave the app clean.
-		dialog.WaitForNativeAlertButton(positive: false).Click();
+		dialog.WaitForNativeAlertButton(positive: true).Click();
 	}
 }
