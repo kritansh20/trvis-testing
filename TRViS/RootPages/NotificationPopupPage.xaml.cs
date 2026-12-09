@@ -190,7 +190,7 @@ public partial class NotificationPopupPage : ContentPage
 		OrderNumberRow.IsVisible = !string.IsNullOrEmpty(entry.OrderNumber);
 		SenderLabel.Text = entry.Sender ?? string.Empty;
 		SenderRow.IsVisible = !string.IsNullOrEmpty(entry.Sender);
-		ReceiverLabel.Text = entry.Sender ?? string.Empty;
+		ReceiverLabel.Text = entry.Receiver ?? string.Empty;
 		ReceiverRow.IsVisible = !string.IsNullOrEmpty(entry.Receiver);
 
 		// タイトル (未設定ならページタイトル = "通告" にフォールバック)。
