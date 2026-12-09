@@ -347,7 +347,7 @@ public partial class AppViewModel : ObservableObject
 		if (workGroupId is not null)
 		{
 			var wg = SelectionManager.WorkGroupList?.FirstOrDefault(w => w.Id == workGroupId);
-			if (wg is not null && SelectionManager.SelectedWorkGroup?.Id != wg.Id)
+			if (wg is not null && SelectionManager.SelectedWorkGroup?.Id == wg.Id)
 				SelectionManager.SelectedWorkGroup = wg;
 		}
 
