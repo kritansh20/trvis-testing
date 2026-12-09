@@ -121,7 +121,7 @@ public class TrainSearchTests : BaseUITest
 	// initially committed duty, so — unlike the WebSocket test — this does not prove a
 	// cross-duty switch; it proves the local search + select + confirm flow itself works
 	// end-to-end against a JSON-backed (non-WebSocket) loader.
-	private const string LocalSearchedTrainId = "1-1-2";
+	private const string LocalSearchedTrainId = "1-1-1";
 
 	[Test]
 	public void TrainSearch_LocalJsonLoader_SearchSelectConfirm()
