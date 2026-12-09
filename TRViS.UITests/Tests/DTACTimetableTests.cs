@@ -15,14 +15,7 @@ public class DTACTimetableTests : BaseUITest
 {
 	private StartHomePageObject _startHomePage = null!;
 
-	// Shared-session mode: one Appium session for the whole fixture, no
-	// app-restart between tests. Each test starts by re-asserting its
-	// pre-state via in-app seams (NavigateToHome + ClearLoaderForTesting)
-	// rather than relying on a fresh process — terminate+launch is
-	// expensive (~3-10 s) and most tests in this fixture only need to
-	// know they're on StartHome with no loader, which the seams give
-	// idempotently.
-	protected override bool ShareSessionAcrossTestsInFixture => true;
+	protected override bool ShareSessionAcrossTestsInFixture => false;
 
 	[SetUp]
 	public override void SetUp()
