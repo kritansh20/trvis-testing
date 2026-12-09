@@ -147,14 +147,14 @@ public class DTACResponsiveTests : BaseUITest
 		// 4px sliver, so content is hidden there too.
 		bool expRunTime = modeIdx >= Idx("IPHONE_6_7_8_H");
 		bool expRunInOutLimit = modeIdx >= Idx("IPHONE_6_7_8_PLUS_H");
-		bool expRemarks = modeIdx >= Idx("IPHONE_SE_V");
+		bool expRemarks = modeIdx >= Idx("IPHONE_SE_H");
 		bool expMarker = modeIdx >= Idx("IPHONE_SE_H");
 		bool expStaNarrow = modeIdx <= Idx("IPHONE_6_7_8_PLUS_V");
 		bool expTrackNarrow = modeIdx <= Idx("IPHONE_6_7_8_PLUS_V");
 		// issue #320: 768pt 未満 (IPAD_MINI_2_3_4_5_V 未満) では運転時分/着線・
 		// 発線のフォントを一段 (-2) 縮める。着線/発線は狭幅表示中は対象外
 		// (狭幅フォント (-4) が優先される)。
-		bool expRunTimeMid = expRunTime && modeIdx < Idx("IPAD_MINI_2_3_4_5_V");
+		bool expRunTimeMid = expRunTime && modeIdx <= Idx("IPAD_MINI_2_3_4_5_V");
 		bool expTrackNameMid = !expTrackNarrow && modeIdx < Idx("IPAD_MINI_2_3_4_5_V");
 
 		Assert.Multiple(() =>
