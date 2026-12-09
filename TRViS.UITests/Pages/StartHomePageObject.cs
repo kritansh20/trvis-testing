@@ -318,7 +318,7 @@ public class StartHomePageObject : PageObject
 	/// </summary>
 	public ThirdPartyLicensesPageObject OpenThirdPartyLicenses()
 	{
-		WaitForElement(AutomationIds.StartHome.ThirdPartyLicensesButton, TimeSpan.FromSeconds(30)).Click();
+		WaitForElement(AutomationIds.StartHome.PrivacyPolicyButton, TimeSpan.FromSeconds(30)).Click();
 		return new ThirdPartyLicensesPageObject(Driver);
 	}
 
