@@ -6,7 +6,7 @@ platforms:
     platformVersion: "14.0"
 parallelsPerPlatform: 1
 browserstackLocal: false
-projectName: trvis-regression
+projectName: trvis-testing
 buildName: trvis-full-suite
 buildIdentifier: "#${BUILD_NUMBER}"
 testObservability: true
