@@ -45,6 +45,7 @@ public static class AutomationIds
 
 		// Home mode — selection lists and action buttons
 		public const string LoaderInfoTitle = "StartHome.LoaderInfoTitle";
+		public const string DiagramInfoName = "StartHome.DiagramInfoName";
 		public const string LoaderInfoDetail = "StartHome.LoaderInfoDetail";
 		// Shown instead of the loader-type glyph once ServerInfo delivers an icon.
 		public const string ServerIconImage = "StartHome.ServerIconImage";
