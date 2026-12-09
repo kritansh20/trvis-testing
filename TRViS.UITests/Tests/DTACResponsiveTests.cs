@@ -147,7 +147,7 @@ public class DTACResponsiveTests : BaseUITest
 		// 4px sliver, so content is hidden there too.
 		bool expRunTime = modeIdx >= Idx("IPHONE_6_7_8_H");
 		bool expRunInOutLimit = modeIdx >= Idx("IPHONE_6_7_8_PLUS_H");
-		bool expRemarks = modeIdx >= Idx("IPHONE_SE_H");
+		bool expRemarks = modeIdx >= Idx("IPHONE_SE_V");
 		bool expMarker = modeIdx >= Idx("IPHONE_SE_H");
 		bool expStaNarrow = modeIdx <= Idx("IPHONE_6_7_8_PLUS_V");
 		bool expTrackNarrow = modeIdx <= Idx("IPHONE_6_7_8_PLUS_V");
