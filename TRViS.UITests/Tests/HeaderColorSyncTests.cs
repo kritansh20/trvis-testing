@@ -97,7 +97,7 @@ public class HeaderColorSyncTests : BaseUITest
 			"DTAC's AppBar must reflect the same HeaderColor override as Settings (#310).");
 	}
 
-	// [Test] // slow on a remote device (>1 min); re-enable for full runs
+	[Test]
 	public void HeaderColorOverride_ResetToDefault_RevertsBothToTheSameColor()
 	{
 		_startHomePage.SetHeaderColorOverrideForTesting();
