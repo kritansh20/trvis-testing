@@ -207,7 +207,6 @@ public partial class ConnectServerDialog : ContentPage
 
 	void ShowHistoryView()
 	{
-		HistoryView.IsVisible = true;
 		NewConnectionView.IsVisible = false;
 		NewConnectionButton.IsVisible = true;
 	}
