@@ -55,7 +55,7 @@ public partial class EasterEggPageViewModel : ObservableObject
 	void RecomputeEffectiveShellColors()
 	{
 		EffectiveShellBackgroundColor = _HeaderColorOverride_RGB is int rgb
-			? Color.FromRgb((byte)(rgb & 0xff), (byte)((rgb >> 8) & 0xff), (byte)((rgb >> 16) & 0xff))
+			? Color.FromRgb((byte)((rgb >> 16) & 0xff), (byte)((rgb >> 8) & 0xff), (byte)(rgb & 0xff))
 			: ShellBackgroundColor;
 	}
 
