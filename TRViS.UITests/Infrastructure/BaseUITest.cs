@@ -465,7 +465,7 @@ public abstract class BaseUITest
 			{
 				_driver = platform switch
 				{
-					TestPlatform.Android => new AndroidDriver(serverUri, options),
+					TestPlatform.Android => new AndroidDriver(serverUri, options, TimeSpan.FromSeconds(120)),
 					TestPlatform.Windows => new WindowsDriver(serverUri, options),
 					_ => throw new ArgumentOutOfRangeException(nameof(platform)),
 				};
