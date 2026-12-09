@@ -99,6 +99,11 @@ public abstract class BaseUITest
 
 	private static readonly TimeSpan DefaultImplicitWait = TimeSpan.FromSeconds(10);
 
+	private static readonly Dictionary<string, string> _sessionFailures = new();
+
+	private static bool OnBrowserStack
+		=> !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BROWSERSTACK_USERNAME"));
+
 	/// <summary>
 	/// Resets per-test app state so every test begins from a clean slate
 	/// (e.g. Firebase consent page visible on Mac/iOS).
@@ -407,6 +412,7 @@ public abstract class BaseUITest
 	/// </summary>
 	internal static void QuitGlobalSession()
 	{
+		ReportBrowserStackSessionStatus();
 		try { _driver?.Quit(); } catch { /* best-effort */ }
 		_driver = null;
 		GlobalSessionActive = false;
@@ -479,6 +485,8 @@ public abstract class BaseUITest
 
 		IsAndroid = platform == TestPlatform.Android;
 		_driver.Manage().Timeouts().ImplicitWait = DefaultImplicitWait;
+		_sessionFailures.Clear();
+		NameBrowserStackSession();
 
 		// On Windows, maximize the window so WinUI NavigationView stays in Left mode
 		// (pane always visible). At ≥ExpandedModeThresholdWidth (1008 px) the pane is
@@ -511,6 +519,11 @@ public abstract class BaseUITest
 		TakeScreenshot();
 		var status = TestContext.CurrentContext.Result.Outcome.Status;
 		bool sharedLifecycle = GlobalSessionActive || EffectiveSharedSession;
+		string failureKey = TestContext.CurrentContext.Test.Name;
+		if (status == TestStatus.Failed)
+			_sessionFailures[failureKey] = FirstLine(TestContext.CurrentContext.Result.Message);
+		else if (status == TestStatus.Passed)
+			_sessionFailures.Remove(failureKey);
 		if (status == TestStatus.Failed)
 		{
 			// Dump the accessibility tree on failure so we can diagnose "element
@@ -530,6 +543,7 @@ public abstract class BaseUITest
 
 		if (!sharedLifecycle)
 		{
+			ReportBrowserStackSessionStatus();
 			try { _driver.Quit(); } catch { /* best-effort */ }
 			_driver = null;
 		}
@@ -544,8 +558,54 @@ public abstract class BaseUITest
 			return;
 		if (!EffectiveSharedSession)
 			return;
+		ReportBrowserStackSessionStatus();
 		try { _driver?.Quit(); } catch { /* best-effort */ }
 		_driver = null;
+	}
+
+	private static string FirstLine(string? message)
+	{
+		string line = (message ?? string.Empty).Split('\n')[0].Trim();
+		return line.Length > 120 ? line[..120] : line;
+	}
+
+	private static void ExecuteBrowserStackCommand(string action, object arguments)
+	{
+		if (!OnBrowserStack || _driver is null)
+			return;
+		try
+		{
+			string payload = System.Text.Json.JsonSerializer.Serialize(new { action, arguments });
+			_driver.ExecuteScript("browserstack_executor: " + payload);
+		}
+		catch (Exception ex)
+		{
+			TestContext.Out.WriteLine($"BrowserStack {action} failed: {ex.Message}");
+		}
+	}
+
+	private void NameBrowserStackSession()
+	{
+		var test = TestContext.CurrentContext.Test;
+		string fixture = GetType().Name;
+		string name = EffectiveSharedSession || GlobalSessionActive || test.MethodName is null
+			? fixture
+			: $"{fixture}.{test.MethodName}";
+		ExecuteBrowserStackCommand("setSessionName", new { name });
+	}
+
+	private static void ReportBrowserStackSessionStatus()
+	{
+		if (_driver is null)
+			return;
+		string status = _sessionFailures.Count == 0 ? "passed" : "failed";
+		string reason = _sessionFailures.Count == 0
+			? "All tests passed"
+			: string.Join(" | ", _sessionFailures.Select(kv => $"{kv.Key}: {kv.Value}"));
+		if (reason.Length > 250)
+			reason = reason[..250];
+		ExecuteBrowserStackCommand("setSessionStatus", new { status, reason });
+		_sessionFailures.Clear();
 	}
 
 	// Parameterized test FullName (e.g. CaptureAndDiffAllScreens("light","en"))
