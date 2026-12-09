@@ -182,7 +182,7 @@ public class SelectFileDialogTests : BaseUITest
 		// _startHomePage.IsDisplayed() probe times out for 60 s waiting for a
 		// `Displayed=true` Title that never registers as such. Probing the
 		// SelectFile dialog instead is platform-uniform.
-		Assert.That(fileItem.Displayed, Is.False,
+		Assert.That(dialog.IsFileListVisible(), Is.False,
 			"After tapping the seeded SQLite card, the SelectFile dialog should dismiss. " +
 			"If the file list is still visible, the load failed — most likely LoaderSQL.CreateAsync " +
 			"threw inside the live MAUI runtime (open-flag / read-path issue), surfacing the " +
