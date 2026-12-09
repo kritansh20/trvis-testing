@@ -57,10 +57,10 @@ public class ServerIconTests : BaseUITest
 		Assert.That(_startHomePage.IsServerIconImageVisible(timeoutSeconds: 1), Is.False,
 			"No icon should be shown before any ServerInfo is received.");
 
-		InjectServerInfoWithIcon();
-
 		Assert.That(_startHomePage.IsServerIconImageVisible(), Is.True,
 			"Server icon should be shown once ServerInfo delivers an icon.");
+
+		InjectServerInfoWithIcon();
 	}
 
 	/// <summary>
