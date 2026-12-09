@@ -27,7 +27,7 @@ public class TrainSearchTests : BaseUITest
 	// WorkGroup/Work ("Work1-1") and the canned search result belongs to the second
 	// WorkGroup's first Work ("線形連結リスト") — a genuinely different duty.
 	private const string CommittedWorkName = "Work1-1";
-	private const string SearchedWorkName = "線形連結";
+	private const string SearchedWorkName = "線形連結リスト";
 
 	// Fresh session per test: re-entering DTAC in a reused Android session can render a blank
 	// page (the Dtac_TearDownRepro_Tests issue), which broke the second test of this fixture.

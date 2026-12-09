@@ -475,6 +475,6 @@ public static class AutomationIds
 	{
 		public const string LicenseList = "ThirdParty.LicenseList";
 		// Visible only when the page is hosted as a modal (asModal:true).
-		public const string ModalCloseButton = "ThirdParty.CloseButton";
+		public const string ModalCloseButton = "ThirdParty.ModalCloseButton";
 	}
 }

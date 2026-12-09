@@ -88,7 +88,7 @@ public class StartHomeTests : BaseUITest
 		_startHomePage.LoadSample();
 		_startHomePage.WaitForElement(AutomationIds.StartHome.WorkGroupList);
 
-		Assert.That(_startHomePage.IsWorkGroupListVisible(), Is.False,
+		Assert.That(_startHomePage.IsWorkGroupChipVisible(), Is.False,
 			"WorkGroupChip should NOT be visible right after load — no tentative selection has been made.");
 	}
 }
